@@ -72,7 +72,7 @@ Use `--skill <name>` instead of `--all` to cherry-pick. To pull newer versions l
 
 ### 2. Add the tracker's MCP server
 
-`to-spec`, `to-tickets`, `ship`, and `sentry-fix` read and write tickets over MCP. **ClickUp is the default**; the skills use Linear instead when you say so or when the project's agent instructions (`CLAUDE.md`, `AGENTS.md`, `.ai/guidelines/`) name Linear as its tracker. There is no setup step and no local-file fallback: if the server isn't connected, the skill stops and says so. Add the official hosted server, then authenticate (OAuth in the browser on first connection).
+`to-spec`, `to-tickets`, `ship`, `code-review`, `qa-path`, `release-checklist`, and `sentry-fix` use tracker tools over MCP to read requirements or work with tickets. **ClickUp is the default**; the skills use Linear instead when you say so or when the project's agent instructions (`CLAUDE.md`, `AGENTS.md`, `.ai/guidelines/`) name Linear as its tracker. There is no setup step and no local-file fallback: if the server isn't connected, the skill stops and says so. Add the official hosted server, then authenticate (OAuth in the browser on first connection).
 
 **Claude Code**
 
@@ -197,6 +197,7 @@ Skills for daily code work.
 - **[to-tickets](./skills/engineering/to-tickets/SKILL.md)** — Break any plan, spec, or conversation into a set of tracer-bullet tickets, filed as sub-tasks on ClickUp (or Linear) with native blocking links.
 - **[ship](./skills/engineering/ship/SKILL.md)** — Take a set of tickets to a reviewed PR: one implement and one review sub-agent per ticket, then one PR to `dev` where every real finding worth doing is fixed by default, for at most five feedback waves.
 - **[fix-review](./skills/engineering/fix-review/SKILL.md)** — Work through the open review comments on a GitHub PR — triage, confirm the approach with you, then fix, commit, push, and reply with commit links. Never resolves threads; reviewers close their own.
+- **[qa-path](./skills/engineering/qa-path/SKILL.md)** — Write a guided test path for the whole project, a branch, or one feature: journeys a tester walks through the app in its own words, each with numbered steps, what they should observe, and numbered questions to answer back. Rendered as a Witify document when it goes to the client.
 - **[release-checklist](./skills/engineering/release-checklist/SKILL.md)** — Write the go/no-go checklist for a production deployment, whether a cutover from a legacy system, the launch of a new app, or the release of a big feature: chronological steps owned by the dev team, blocking criteria with thresholds, the decision rule, witness records, and a first draft of every email and plan, from one prompt.
 - **[pr-summary](./skills/engineering/pr-summary/SKILL.md)** — Brief the reviewer of a GitHub PR: what the PR changes and why, the features to validate by hand with a 🔴🟡🟢 priority, a side-by-side before/after video of every visual change, and the impacts to flag, posted at the top of the PR description.
 - **[sprintify-sync](./skills/engineering/sprintify-sync/SKILL.md)** — Sync the latest sprintify base code for one feature area from `../sprintify` into the current project — backend, frontend, and tests — so the matching base-code skill fully applies.
