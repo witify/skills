@@ -1,12 +1,14 @@
 ---
 name: pr-summary
-description: "Brief the reviewer of a GitHub PR: what the PR changes and why, the features to validate by hand with a 🔴🟡🟢 priority, a side-by-side before/after video of every visual change, and the impacts to flag (migrations, env, config, breaking changes). Posted at the top of the PR description."
+description: "Brief the reviewer of a GitHub PR: what the PR changes compared to before, the features to validate by hand with a 🔴🟡🟢 priority, a side-by-side before/after video of every visual change, and the impacts to flag (migrations, env, config, breaking changes). Posted at the top of the PR description."
 disable-model-invocation: true
 ---
 
 # PR summary
 
-Write the briefing a reviewer reads before opening the code, and post it at the top of the PR description. The briefing is short and scannable: bullets, not paragraphs. It tells the reviewer what this PR changes and why, what to validate by hand and which of those checks matter most, what the change looks like before and after, and what the PR touches that a reviewer must not miss. It **shows rather than argues**: a feature to validate is a path to click, a visual change is a video of the same path on both sides, a priority is a reason stated in a few words. Everything else about the code (concepts, decisions, where to start reading) stays out: a reviewer who wants it asks the agent.
+Write the briefing a reviewer reads before opening the code, and post it at the top of the PR description. The briefing is short and scannable: bullets, not paragraphs. It tells the reviewer what this PR changes compared to before, what to validate by hand and which of those checks matter most, what the change looks like before and after, and what the PR touches that a reviewer must not miss. It **shows rather than argues**: a feature to validate is a path to click, a visual change is a video of the same path on both sides, a priority is a reason stated in a few words. Everything else about the code (concepts, decisions, where to start reading) stays out: a reviewer who wants it asks the agent.
+
+The briefing compares the PR with the code before it, never with the prompt that produced it. What was **asked** is mentioned only when a ticket states it (step 2): without one, the reviewer learns what changes, not what someone typed to an agent.
 
 GitHub only, via the `gh` CLI.
 
@@ -23,9 +25,11 @@ Stop if the PR is closed or merged. Record the merge-base of the base and head b
 
 Three sources, all three read before writing a line:
 
-- **The project** — `README`, the agent instructions (`CLAUDE.md`, `AGENTS.md`, `.ai/guidelines/`), any domain doc or glossary, the business rules. They give the words the briefing uses and the ask the PR answers.
+- **The project** — `README`, the agent instructions (`CLAUDE.md`, `AGENTS.md`, `.ai/guidelines/`), any domain doc or glossary, the business rules. They give the words the briefing uses and the rules the change must respect.
 - **The change** — `gh pr diff`, the commit messages, the PR's title and existing body. Read every changed file in full, not just the hunks, and the tests with the code: whether a feature has a test that exercises it decides its colour in step 6.
-- **The ticket** — when the branch name, the PR body, or a commit names a tracker id and the tracker's MCP tools are available (ClickUp `clickup_get_task` and `clickup_get_task_comments`; Linear `get_issue` and `list_comments`), fetch it: it holds the *why* and what was asked, against which the PR is compared. When the tools are not available, go on without it and say so in the report. The ticket is context here, not the work list, so its absence never stops the run.
+- **The ticket** — a ClickUp, Linear, or Navark link or task id, given with the invocation or carried by the PR body, the branch name, or a commit. It is the **formal request**, the only thing the briefing may call what was asked. Fetch it with the tracker's MCP tools when they are available (ClickUp `clickup_get_task` and `clickup_get_task_comments`; Linear `get_issue` and `list_comments`; Navark through the tools its server exposes): it holds what was asked and why, against which the PR is compared. When the tools are not available, the briefing links the ticket without saying what it asks, and the report says so. The ticket is context here, not the work list, so its absence never stops the run.
+
+**No ticket, no request.** Without a formal request, the briefing never says what was asked, wanted, or intended: it describes what the PR changes compared with the merge-base, and nothing else. The conversation that produced the code, the prompt given to an agent, the PR title, the existing description, and the commit messages are not a request. They help read the diff, but the briefing is never worded against them (« comme demandé », « la demande était… », « contrairement au prompt »), and no check is coloured by a gap with them.
 
 Done when every changed file is accounted for in exactly one of: a feature to validate, an impact, or plumbing with no reviewer-facing consequence.
 
@@ -84,8 +88,8 @@ Always written in simple French, whatever the language of the PR's existing desc
 _Une ligne sur le produit, pour qui ne le connaît pas (nom, ce qu'il fait, pile)._
 
 ## 🎯 Ce que la PR change
-- Le besoin ou la demande, avec le ticket s'il existe.
-- Une puce par chose que la PR fait, 3 à 5 puces.
+- **Demande** : ce que le ticket demande, avec son lien. (Seulement si un ticket ClickUp, Linear ou Navark est lié ; sinon, pas de puce.)
+- Une puce par chose que la PR change par rapport à avant, 3 à 5 puces.
 
 ## ✅ À valider
 🔴 à vérifier absolument · 🟡 mérite un œil · 🟢 couvert par les tests, à sauter si pressé
@@ -119,11 +123,11 @@ Une ligne par impact, rien d'autre ; omettre les lignes qui ne s'appliquent pas.
 
 The colour of a check is its priority, and most checks are green:
 
-- 🔴 — the reviewer must look: the feature differs from what was asked (ticket, business rules, PR title), or the reading found a likely defect, or the author took a decision the ask did not cover and it changes behaviour.
-- 🟡 — worth a look: a judgment call (design, wording, taste), a feature with no test that exercises it, something the author chose on their own, or something the agent is not sure behaves as intended.
-- 🟢 — covered by a test and matching the ask: listed so the reviewer can tick it, skipped without risk.
+- 🔴 — the reviewer must look: the reading found a likely defect, or the feature breaks a business rule the project documents, or, when a ticket is linked, the feature differs from what the ticket asks or the author took a decision the ticket did not cover and it changes behaviour.
+- 🟡 — worth a look: a judgment call (design, wording, taste), a feature with no test that exercises it, a choice the linked ticket left open, or something the agent is not sure behaves as intended.
+- 🟢 — covered by a test, and matching the ticket when one is linked: listed so the reviewer can tick it, skipped without risk.
 
-Red and yellow come first, each with its reason in a few words. A decision read in a commit message or the ticket becomes a yellow or red check, never a note elsewhere. Project words are used as the project uses them; a concept the reviewer might not know is explained in the check that needs it, in a parenthesis, not in a glossary.
+Red and yellow come first, each with its reason in a few words. A reason that cites a request (« diffère de la demande ») needs a ticket to point at; without one, the reason is about the behaviour itself. A decision read in a commit message or the ticket becomes a yellow or red check, never a note elsewhere. Project words are used as the project uses them; a concept the reviewer might not know is explained in the check that needs it, in a parenthesis, not in a glossary.
 
 ## 7. Post it
 
@@ -135,5 +139,6 @@ Read the current body (`gh pr view --json body`), assemble the new one, write it
 
 - The PR link and which sections were written, with the count of red, yellow and green checks.
 - Each screen recorded, with its video posted.
+- The ticket the PR was compared against, or that none was linked and the briefing only describes the change.
 - What was skipped and why: ticket not read, Claude in Chrome not available, app not reachable, screens not recorded, before states unreachable.
 - The branch the tree was left on, and the test account used to sign in if one was created.

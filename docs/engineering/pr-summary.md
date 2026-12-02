@@ -12,9 +12,9 @@ npx skills update pr-summary
 
 ## What it does
 
-`pr-summary` writes the briefing a reviewer reads before opening the code of a GitHub PR, and posts it at the top of the PR description. Four short sections, all bullets: what the PR changes and why; the features to validate by hand, each with a priority (🔴 must look, 🟡 worth a look, 🟢 covered by tests, skip if pressed); a side-by-side before/after video of every visual change, with the sentence of what changed under it and a frame around the changed element; and the impacts to flag (breaking changes, migrations, config and env, permissions, jobs, dependencies). It is always written in French, whatever the language of the existing description. It shows rather than argues: a feature to validate is a path to click, a visual change is a video of the same clicks on both sides, a priority is a reason in a few words.
+`pr-summary` writes the briefing a reviewer reads before opening the code of a GitHub PR, and posts it at the top of the PR description. Four short sections, all bullets: what the PR changes compared to before; the features to validate by hand, each with a priority (🔴 must look, 🟡 worth a look, 🟢 covered by tests, skip if pressed); a side-by-side before/after video of every visual change, with the sentence of what changed under it and a frame around the changed element; and the impacts to flag (breaking changes, migrations, config and env, permissions, jobs, dependencies). It is always written in French, whatever the language of the existing description. It shows rather than argues: a feature to validate is a path to click, a visual change is a video of the same clicks on both sides, a priority is a reason in a few words.
 
-The briefing is assembled from the whole PR, not the description the author wrote: every changed file is read in full with its tests, the ticket is fetched when the tracker is connected, and the project's business rules say what was asked. What it leaves out is deliberate: no project reminder beyond one line, no glossary, no list of decisions, no reading order. A reviewer who wants that context asks the agent directly; the briefing stays readable in two minutes.
+The briefing is assembled from the whole PR, not the description the author wrote: every changed file is read in full with its tests, against the project's business rules. It compares the PR with the code before it, never with the prompt that produced it: what was asked appears only when a ClickUp, Linear, or Navark ticket states it, linked from the PR or given with the command. Without that formal request, the conversation with an agent, the PR title, and the commit messages are not one, and the briefing only says what changes. What it leaves out is deliberate: no project reminder beyond one line, no glossary, no list of decisions, no reading order. A reviewer who wants that context asks the agent directly; the briefing stays readable in two minutes.
 
 ## When to reach for it
 
@@ -24,7 +24,7 @@ Reach for it when a PR is ready for review and the reviewer should know where to
 
 ## Prerequisites
 
-A GitHub-hosted PR and an authenticated `gh` CLI. Screenshots need Claude in Chrome connected and the app reachable (a Herd-served Laravel project already is, at `https://<folder>.test`): the extension is the only way an image gets into the PR without a human, and it signs in with the test user the project seeds for local use. The recordings are merged side by side into an mp4 by a script the skill carries, which needs ffmpeg (`brew install ffmpeg`) and Pillow (`python3 -m pip install --user Pillow`); without ffmpeg the skill falls back to a side-by-side GIF with no dissolve. Without the extension the briefing ships without the image table and the report says so. The tracker's MCP server is optional: when it is connected the ticket supplies the *why*; when it isn't, the briefing ships without it and the report says so.
+A GitHub-hosted PR and an authenticated `gh` CLI. Screenshots need Claude in Chrome connected and the app reachable (a Herd-served Laravel project already is, at `https://<folder>.test`): the extension is the only way an image gets into the PR without a human, and it signs in with the test user the project seeds for local use. The recordings are merged side by side into an mp4 by a script the skill carries, which needs ffmpeg (`brew install ffmpeg`) and Pillow (`python3 -m pip install --user Pillow`); without ffmpeg the skill falls back to a side-by-side GIF with no dissolve. Without the extension the briefing ships without the image table and the report says so. A ticket is optional, and so is its tracker's MCP server: when a ClickUp, Linear, or Navark ticket is linked and the server is connected, the ticket supplies the request the PR is compared against; when the server isn't connected, the briefing links the ticket without saying what it asks and the report says so.
 
 ## Before and after
 
@@ -41,6 +41,7 @@ The briefing sits between two HTML markers at the top of the description; whatev
 - It stops on a branch with no PR, a closed PR, or a dirty working tree, and posts nothing.
 - Every changed file ends up in a feature to validate, an impact, or stated plumbing.
 - Most checks are green; every red or yellow one says why in a few words, and a deviation from the ticket is always red.
+- With no ticket linked, nothing in the briefing says what was asked: no « Demande » bullet, no check justified by a gap with the prompt or the PR title.
 - The before recordings come from the base commit, not from the PR branch with the feature flagged off.
 - Every screen has a side-by-side video with its caption, or two stills and a stated reason.
 - A check the reviewer ticked stays ticked after a re-run.
