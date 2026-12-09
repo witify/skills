@@ -226,7 +226,7 @@ One-way moves from one setup to another. Each runs once per project, then stops 
 
 Reachable only by typing the name.
 
-- **[migrate-forge-server](./skills/migration/migrate-forge-server/SKILL.md)** — Move a Laravel site from an obsolete Forge server to a new one through the Forge API: upgrade branch with deep verification, new server and site, `.env` and deploy script carried over, rehearsal transfer on `*.on-forge.com`, real cutover with the old site down, cron/daemons/integrations moved, DNS and SSL. Phase by phase, each ending at a checkpoint.
+- **[migrate-forge-server](./skills/migration/migrate-forge-server/SKILL.md)** — Move a Laravel site from an obsolete Forge server to a new one through the Forge API: upgrade branch with deep verification, new server and site, `.env` and deploy script carried over, rehearsal transfer on `*.on-forge.com`, real cutover with the old site down, cron/daemons/integrations moved, third-party IP allowlists probed from the new server, DNS and SSL. Phase by phase, each ending at a checkpoint.
 
 **Model-invoked**
 
