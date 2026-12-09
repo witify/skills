@@ -1,5 +1,11 @@
 # witify-skills
 
+## 3.9.0
+
+### Minor Changes
+
+- [#53](https://github.com/witify/skills/pull/53) [`f925350`](https://github.com/witify/skills/commit/f92535061a64507e98db72d642876ed279aee153) Thanks [@francoislevesque](https://github.com/francoislevesque)! - `migrate-forge-server` now finds the third parties that only accept the old server's IP. The inventory lists every external service the app calls from the server and gives each a read-only probe; the rehearsal runs the probes from the old and the new server and shows the two answers side by side. A service refused from the new server alone has an IP allowlist (a Google API key restricted to IP addresses, a payment gateway, a partner's SFTP, a remote database's firewall): you add the new IP before the real transfer, which is blocked until the probe passes or you accept the gap. The last phase re-runs the probes on the production site and reminds you to remove the old IP when the old server is archived. Before this, such a service kept refusing the new server after the migration and nothing said so.
+
 ## 3.8.0
 
 ### Minor Changes
