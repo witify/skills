@@ -6,6 +6,7 @@ script only replaces the cover placeholders and appends content using
 the template's named styles. Requires: python-docx.
 """
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -91,16 +92,37 @@ DATE = DATE or f"{today.day} {MONTHS_FR[today.month - 1]} {today.year}"
 OUT = os.path.join(OUT_DIR, f"{TITLE.replace(chr(10), ' ')} - v{VERSION}.docx")
 doc = Document(os.path.join(os.path.dirname(os.path.abspath(__file__)), "witify-template.docx"))
 
-PLACEHOLDERS = {"{{version}}": f"Version {VERSION}", "{{title}}": TITLE, "{{subtitle}}": SUBTITLE,
+NBSP = " "
+FRENCH_SPACING = ((" :", NBSP + ":"), (" ?", "?"), (" !", "!"), ("« ", "«" + NBSP), (" »", NBSP + "»"),
+                  (" $", NBSP + "$"), (" %", NBSP + "%"))
+
+
+def fr(text):
+    """Québec typography: non-breaking space before : $ % and inside « », none before ? and !,
+    non-breaking thousands separator (80 000). The helpers below apply it to every string."""
+    for plain, typeset in FRENCH_SPACING:
+        text = text.replace(plain, typeset)
+    return re.sub(r"(?<=\d) (?=\d{3}\b)", NBSP, text)
+
+
+def set_text(run, text):
+    """Replace a template run's text. Assigning run.text deletes every other child of the run
+    (the cover background, a page break), so a run that holds one is refused."""
+    if run._r.find(qn("w:drawing")) is not None or run._r.find(qn("w:br")) is not None:
+        raise SystemExit("set_text(): this run holds a drawing or a break. Edit its w:t elements instead.")
+    run.text = text
+
+
+PLACEHOLDERS = {"{{version}}": f"Version {VERSION}", "{{title}}": TITLE, "{{subtitle}}": fr(SUBTITLE),
                 "{{client}}": CLIENT, "{{date}}": DATE, "{{author}}": AUTHOR}
 for run in (r for p in doc.paragraphs for r in p.runs):
     if run.text in PLACEHOLDERS:
-        run.text = PLACEHOLDERS[run.text]
+        set_text(run, PLACEHOLDERS[run.text])
 
 FOOTER = FOOTER or f"{TITLE.replace(chr(10), ' ')} - {CLIENT}"
 for run in (r for s in doc.sections for p in s.footer.paragraphs for r in p.runs):
     if run.text == "Witify Technologies · witify.io":  # the template's left footer text
-        run.text = FOOTER
+        set_text(run, FOOTER)
 
 
 def toc():
@@ -127,11 +149,12 @@ if TOC:
 
 def para(*parts, style=None, keep=False):
     """parts: strings, or (text, "b") for bold, (text, "code") for inline code.
-    keep=True keeps the paragraph on the same page as what follows it."""
+    keep=True keeps the paragraph on the same page as what follows it.
+    Text parts go through fr(); inline code is written as is."""
     p = doc.add_paragraph(style=style)
     for part in parts:
         text, kind = part if isinstance(part, tuple) else (part, None)
-        run = p.add_run(text)
+        run = p.add_run(text if kind == "code" else fr(text))
         run.bold = kind == "b"
         if kind == "code":
             run.style = doc.styles["Code Inline"]
@@ -151,14 +174,14 @@ def table(headers, rows, widths):
     for attr, value in (("w:firstRow", "1"), ("w:noHBand", "1"), ("w:noVBand", "1")):
         look.set(qn(attr), value)
     for cell, label in zip(t.rows[0].cells, headers):
-        cell.paragraphs[0].add_run(label)
+        cell.paragraphs[0].add_run(fr(label))
     for row in rows:
         for i, value in enumerate(t.add_row().cells):
             main, sub = row[i] if isinstance(row[i], tuple) else (row[i], None)
             value.paragraphs[0].style = "Table Cell"
-            value.paragraphs[0].add_run(main).bold = i == 0
+            value.paragraphs[0].add_run(fr(main)).bold = i == 0
             if sub:
-                value.add_paragraph(sub, style="Table Sub")
+                value.add_paragraph(fr(sub), style="Table Sub")
     for row in t.rows:
         row._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))  # keep rows on one page
         for cell, width in zip(row.cells, widths):
@@ -184,7 +207,7 @@ def figure(path, caption=None, width=Inches(7)):
     p.paragraph_format.keep_with_next = caption is not None
     p.add_run().add_picture(path, width=width)
     if caption:
-        doc.add_paragraph(caption, style="Table Sub").alignment = WD_ALIGN_PARAGRAPH.CENTER
+        doc.add_paragraph(fr(caption), style="Table Sub").alignment = WD_ALIGN_PARAGRAPH.CENTER
     doc.add_paragraph()  # breathing room before the next block
     return p
 
