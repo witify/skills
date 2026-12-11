@@ -16,6 +16,8 @@ npx skills update migrate-deploy-branches
 
 The project never holds those build steps itself: it gets a ten-line caller of the shared **Deploy branch** workflow in [witify/workflows](https://github.com/witify/workflows#deploy-branch), with only the inputs that differ from the defaults (build command, built paths, composer). A fix to the build lands once, for every project.
 
+A project that uploads its Sentry source maps from the build keeps doing so: the caller passes `SENTRY_AUTH_TOKEN` as a secret with the Sentry organisation and project, and the shared workflow makes sure no `.map` file reaches the deploy branch.
+
 The deploy branch is a build artifact, not history. Every build rewrites it, so nothing you hand-commit there survives, and a `git pull` on the server cannot follow it — swapping that pull for a fetch-and-reset is the step that makes the whole cutover hold.
 
 ## When to reach for it
