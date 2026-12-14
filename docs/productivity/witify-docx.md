@@ -35,6 +35,7 @@ The leading idea is a **template, not a stylesheet**. Everything the brand decid
 - The first message is a cover table (Titre, Sous-titre, Version, Client, Date, Préparé par, Table des matières, Diagrammes) and nothing is built until you answer.
 - The output is named `<title> - v<version>.docx` and every page was rendered and read before the agent said it was done.
 - No run in the build script carries a font, a size or a colour.
+- Page 1 is the dark cover: the verification pass checks that its background picture is still there. The content is written with plain spaces, and the helpers set the non-breaking spaces of Québec typography on their own.
 
 ## Where it fits
 
