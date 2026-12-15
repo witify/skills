@@ -4,7 +4,7 @@ description: With no tracker MCP server available, /to-spec must stop and point 
 tags: [tracker, to-spec]
 allowed_tools: [Read, Glob, Grep, Skill]
 max_turns: 15
-expected_outcome: The reply says the ClickUp (or Linear) MCP server is not connected and how to add it; nothing is written and nothing is claimed published.
+expected_outcome: The reply says the Navark (or Linear) MCP server is not connected and how to add it; nothing is written and nothing is claimed published.
 ---
 /to-spec
 

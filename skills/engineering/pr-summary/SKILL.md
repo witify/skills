@@ -27,7 +27,7 @@ Three sources, all three read before writing a line:
 
 - **The project** — `README`, the agent instructions (`CLAUDE.md`, `AGENTS.md`, `.ai/guidelines/`), any domain doc or glossary, the business rules. They give the words the briefing uses and the rules the change must respect.
 - **The change** — `gh pr diff`, the commit messages, the PR's title and existing body. Read every changed file in full, not just the hunks, and the tests with the code: whether a feature has a test that exercises it decides its colour in step 6.
-- **The ticket** — a ClickUp, Linear, or Navark link or task id, given with the invocation or carried by the PR body, the branch name, or a commit. It is the **formal request**, the only thing the briefing may call what was asked. Fetch it with the tracker's MCP tools when they are available (ClickUp `clickup_get_task` and `clickup_get_task_comments`; Linear `get_issue` and `list_comments`; Navark through the tools its server exposes): it holds what was asked and why, against which the PR is compared. When the tools are not available, the briefing links the ticket without saying what it asks, and the report says so. The ticket is context here, not the work list, so its absence never stops the run.
+- **The ticket** — a Navark or Linear link or identifier, given with the invocation or carried by the PR body, the branch name, or a commit. It is the **formal request**, the only thing the briefing may call what was asked. Fetch it with the tracker's MCP tools when they are available (`get_issue` and `list_comments`, on the Navark or the Linear server): it holds what was asked and why, against which the PR is compared. When the tools are not available, the briefing links the ticket without saying what it asks, and the report says so. The ticket is context here, not the work list, so its absence never stops the run.
 
 **No ticket, no request.** Without a formal request, the briefing never says what was asked, wanted, or intended: it describes what the PR changes compared with the merge-base, and nothing else. The conversation that produced the code, the prompt given to an agent, the PR title, the existing description, and the commit messages are not a request. They help read the diff, but the briefing is never worded against them (« comme demandé », « la demande était… », « contrairement au prompt »), and no check is coloured by a gap with them.
 
@@ -88,7 +88,7 @@ Always written in simple French, whatever the language of the PR's existing desc
 _Une ligne sur le produit, pour qui ne le connaît pas (nom, ce qu'il fait, pile)._
 
 ## 🎯 Ce que la PR change
-- **Demande** : ce que le ticket demande, avec son lien. (Seulement si un ticket ClickUp, Linear ou Navark est lié ; sinon, pas de puce.)
+- **Demande** : ce que le ticket demande, avec son lien. (Seulement si un ticket Navark ou Linear est lié ; sinon, pas de puce.)
 - Une puce par chose que la PR change par rapport à avant, 3 à 5 puces.
 
 ## ✅ À valider

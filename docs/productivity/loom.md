@@ -16,7 +16,7 @@ Analyzes a Loom video in detail without anyone watching it in real time: it pull
 
 ## When to reach for it
 
-Type `/loom <link>`, or the agent reaches for it automatically when a loom.com link appears in whatever is being worked — a ClickUp or Linear task, a grill, a spec, a pasted message — and the video's content matters to the task.
+Type `/loom <link>`, or the agent reaches for it automatically when a loom.com link appears in whatever is being worked — a Navark or Linear issue, a grill, a spec, a pasted message — and the video's content matters to the task.
 
 ## Prerequisites
 
@@ -24,7 +24,7 @@ Type `/loom <link>`, or the agent reaches for it automatically when a loom.com l
 
 ## Map, then evidence
 
-The skill's discipline is that the transcript is the **map** and frames are the **evidence**. It reads the map first — transcript, chapters, Loom's AI summary — and only then aims ffmpeg at the timestamps that matter: chapter starts, "as you can see" moments, the second a bug is reproduced on screen. On meeting recordings it crops every frame to the shared screen, dropping the webcam tiles. What comes back is an answer anchored to `[hh:mm:ss]` timestamps, separating what was *said* from what was *shown* — which disagree more often than expected. When the deliverable is a ClickUp or Linear task, it attaches a handful of load-bearing screenshots rather than everything it looked at — tracker uploads cost more than the analysis itself.
+The skill's discipline is that the transcript is the **map** and frames are the **evidence**. It reads the map first — transcript, chapters, Loom's AI summary — and only then aims ffmpeg at the timestamps that matter: chapter starts, "as you can see" moments, the second a bug is reproduced on screen. On meeting recordings it crops every frame to the shared screen, dropping the webcam tiles. What comes back is an answer anchored to `[hh:mm:ss]` timestamps, separating what was *said* from what was *shown* — which disagree more often than expected. When the deliverable is a Navark or Linear issue, it attaches a handful of load-bearing screenshots rather than everything it looked at — tracker uploads cost more than the analysis itself.
 
 ## It's working if
 

@@ -24,7 +24,7 @@ Reach for it once a change has been talked through and the domain language is se
 
 ## Prerequisites
 
-`to-spec` publishes over MCP, so the tracker's server must be connected in your harness. **ClickUp** is the default; it uses **Linear** only when you say so or the repo's agent instructions name Linear. The install commands are under "Add the tracker's MCP server" in the README. It asks once where the spec goes (a ClickUp list or a Linear team) when the repo's instructions don't say, and it never falls back to a local file.
+`to-spec` publishes over MCP, so the tracker's server must be connected in your harness. **Navark** is the default; it uses **Linear** only when you say so or the repo's agent instructions name Linear. The install commands are under "Add the tracker's MCP server" in the README. It asks once where the spec goes (a Navark project or a Linear team) when the repo's instructions don't say, and it never falls back to a local file.
 
 ## What the spec includes
 

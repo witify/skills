@@ -24,7 +24,7 @@ Reach for it when a date is coming: a new app replacing a legacy system (a **cut
 
 ## Prerequisites
 
-Writes `qa/release-checklist-<slug>.md` in the project, uncommitted. When a ticket is passed, it reads the tracker over MCP (ClickUp by default, Linear when the project says so) and stops with the install pointer if the server is not connected. Durations and counts come from an import log, a rehearsal, or the staging database; with none of those reachable they stay `À confirmer`. A rendered document goes through [witify-docx](../productivity/witify-docx.md).
+Writes `qa/release-checklist-<slug>.md` in the project, uncommitted. When a ticket is passed, it reads the tracker over MCP (Navark by default, Linear when the project says so) and stops with the install pointer if the server is not connected. Durations and counts come from an import log, a rehearsal, or the staging database; with none of those reachable they stay `À confirmer`. A rendered document goes through [witify-docx](../productivity/witify-docx.md).
 
 ## A list you tick
 

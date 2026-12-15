@@ -89,11 +89,11 @@ Rules: print the banner inside a ```` ``` ```` fence so the box stays aligned; f
 
 ## 3. Preflight
 
-Fetch the tickets from the tracker over MCP: **ClickUp** by default (`clickup_get_task` plus `clickup_get_task_comments`, the sub-tasks of the parent the user pointed at), **Linear** when the user or the repo's agent instructions say so (`get_issue` plus `list_comments`). The tracker's tools must be among your available tools; if they are not, stop and tell the user to add the MCP server and sign in (see "Add the tracker's MCP server" in the `witify/skills` README). Fetch the **parent** too, with its comments: `/to-tickets` puts the decisions the whole set shares there (naming conventions, patterns to follow, known traps), and its title is written to be the PR title. Order the tickets blockers-first.
+Fetch the tickets from the tracker over MCP: **Navark** by default (`get_issue` plus `list_comments`, and `list_issues` with `parentId` for the sub-issues of the parent the user pointed at), **Linear** when the user or the repo's agent instructions say so (`get_issue` plus `list_comments`). The tracker's tools must be among your available tools; if they are not, stop and tell the user to add the MCP server and sign in (see "Add the tracker's MCP server" in the `witify/skills` README). Fetch the **parent** too, with its comments: `/to-tickets` puts the decisions the whole set shares there (naming conventions, patterns to follow, known traps), and its title is written to be the PR title. Order the tickets blockers-first.
 
 The tree must be clean (`git status --porcelain` prints nothing). If it is not, stop and tell the user what is uncommitted; never stash or commit work you did not make. Then get the work onto a correctly named branch.
 
-**The branch is `feat/<ticket-id>-<slug>`** — `feat/WIT-42-stripe-webhook-retry`, `feat/86abc123-invoice-pdf-export`. Use `fix/` when every ticket in the set is a bug fix. The `<ticket-id>` is the tracker's own identifier, verbatim and case-preserved (Linear `ABC-123`, a ClickUp task id); for a set, it is the parent ticket's id, or the first ticket's when the set has no parent. The `<slug>` is two to four kebab-case words naming **the change**, not the ticket title truncated: someone scanning `git branch` should know what landed there.
+**The branch is `feat/<ticket-id>-<slug>`** — `feat/WIT-42-stripe-webhook-retry`, `feat/ABC-7-invoice-pdf-export`. Use `fix/` when every ticket in the set is a bug fix. The `<ticket-id>` is the tracker's own identifier, verbatim and case-preserved (Navark `WIT-123`, Linear `ABC-123`); for a set, it is the parent ticket's id, or the first ticket's when the set has no parent. The `<slug>` is two to four kebab-case words naming **the change**, not the ticket title truncated: someone scanning `git branch` should know what landed there.
 
 How you get onto that name depends on where the session starts:
 
@@ -106,9 +106,9 @@ Every commit names its ticket, so the tracker id is greppable from `git log`. Fo
 
 ### Ticket statuses
 
-The tracker shows progress as it happens; nobody should have to open the PR to know where a ticket is. Read the statuses the tickets' list or team actually offers (ClickUp: the list's statuses via `clickup_get_list`; Linear: `list_issue_statuses` for the team) and pick the closest match for each move. Never invent a status; when no equivalent exists, leave the ticket as it is and say so in the report.
+The tracker shows progress as it happens; nobody should have to open the PR to know where a ticket is. Read the statuses the tracker actually offers (Navark: `list_issue_statuses` for the workspace; Linear: `list_issue_statuses` for the team) and pick the closest match for each move. Never invent a status; when no equivalent exists, leave the ticket as it is and say so in the report.
 
-- When a ticket's implement sub-agent starts, move that ticket to the **in-progress** status (ClickUp `clickup_update_task`, Linear `save_issue`).
+- When a ticket's implement sub-agent starts, move that ticket to the **in-progress** status (`save_issue` with `state`, on either tracker).
 - When the PR opens, move every ticket in the set to the **in-review** status (or the workspace's nearest equivalent, such as "ready for review").
 - Never mark a ticket done. Merging is what completes it, and that happens after `/ship`.
 

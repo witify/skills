@@ -24,7 +24,7 @@ Reach for it when the tickets are ready — the output of [to-tickets](./to-tick
 
 ## Prerequisites
 
-The tracker's MCP server connected (ClickUp by default, Linear when the project says so: that's where the tickets come from), a `dev` branch to target, a clean working tree (it stops rather than stash or commit work it did not make), and an authenticated `gh` CLI for the PR and its checks.
+The tracker's MCP server connected (Navark by default, Linear when the project says so: that's where the tickets come from), a `dev` branch to target, a clean working tree (it stops rather than stash or commit work it did not make), and an authenticated `gh` CLI for the PR and its checks.
 
 ## The branch it names
 

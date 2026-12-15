@@ -1,6 +1,6 @@
 ---
 name: to-tickets
-description: Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blocking edges, published to ClickUp (or Linear) over MCP as sub-tasks with native blocking links.
+description: Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blocking edges, published to Navark (or Linear) over MCP as sub-issues with native blocking links.
 disable-model-invocation: true
 ---
 
@@ -10,23 +10,23 @@ Break a plan, spec, or conversation into a set of **tickets** — tracer-bullet 
 
 ## Tracker
 
-Tickets live on **ClickUp** by default, reached over its MCP server. Use **Linear** instead only when the user says so, the source spec already lives there, or the repo's agent instructions (`CLAUDE.md`, `AGENTS.md`, `.ai/guidelines/`) name Linear as the project's tracker.
+Tickets live on **Navark** by default, reached over its MCP server. Use **Linear** instead only when the user says so, the source spec already lives there, or the repo's agent instructions (`CLAUDE.md`, `AGENTS.md`, `.ai/guidelines/`) name Linear as the project's tracker.
 
 Before publishing, confirm two things:
 
-1. **The MCP server is connected.** The tracker's tools must be in your available tools — `clickup_create_task` for ClickUp, `save_issue` for Linear. If they are not, stop and tell the user to add the server and sign in (the install commands are under "Add the tracker's MCP server" in the `witify/skills` README). Never write tickets to local files instead, and never claim to have published.
-2. **Where they go.** Tickets are always filed as sub-tasks of a **parent**: the spec or task the user pointed at, or one this skill creates (step 5). A new parent needs a ClickUp list or a Linear team — resolve it from the repo's agent instructions, or ask the user once, and confirm before creating anything.
+1. **The MCP server is connected.** The tracker's tools must be in your available tools — `save_issue` from the `navark` server for Navark, from the Linear server for Linear (both name it the same, so check which server it belongs to). If they are not, stop and tell the user to add the server and sign in (the install commands are under "Add the tracker's MCP server" in the `witify/skills` README). Never write tickets to local files instead, and never claim to have published.
+2. **Where they go.** Tickets are always filed as sub-tasks of a **parent**: the spec or task the user pointed at, or one this skill creates (step 5). A new parent needs a Navark project or a Linear team — resolve it from the repo's agent instructions, or ask the user once, and confirm before creating anything.
 
 Operations, per tracker:
 
-- **ClickUp** — read a task with `clickup_get_task` plus `clickup_get_task_comments`; create a ticket with `clickup_create_task` giving the parent; record a blocking edge with `clickup_add_task_dependency`, the ticket *waiting on* its blocker.
+- **Navark** — read an issue with `get_issue` plus `list_comments`; create a ticket with `save_issue` giving the parent as `parentId`; record a blocking edge with `blockedBy` on the ticket, naming its blocker.
 - **Linear** — read an issue with `get_issue` plus `list_comments`; create a ticket with `save_issue` giving the parent; use Linear's native **blocked by** relation where the tooling at hand can set it, otherwise put a `Blocked by: ABC-123` line at the top of the description.
 
 ## Process
 
 ### 1. Gather context
 
-Work from whatever is already in the conversation context. If the user passes a reference (a ClickUp task id or URL, a Linear identifier or URL, a spec path) as an argument, fetch it and read its full body and comments.
+Work from whatever is already in the conversation context. If the user passes a reference (a Navark identifier like `WIT-123` or URL, a Linear identifier or URL, a spec path) as an argument, fetch it and read its full body and comments.
 
 ### 2. Explore the codebase (optional)
 
