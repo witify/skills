@@ -81,6 +81,18 @@ The shared workflow carries the rest: `contents: write`, a per-branch `concurren
 
 To check the inputs before merging, push a throwaway branch whose caller sets `staging-branch` to that branch and `dry_run: true`: the run builds, lists the files it would commit, and pushes nothing. Delete the branch afterwards.
 
+**Sentry source maps.** The build now runs in CI, so a project that uploads its source maps from the build (`@sentry/vite-plugin`, `@sentry/webpack-plugin`, or `SENTRY_AUTH_TOKEN` read in the build config) gets no upload unless the caller passes the token. Add it to the caller:
+
+```yaml
+    with:
+      sentry-org: witify            # or witify-qd: the organisation that holds the project
+      sentry-project: <frontend project slug>
+    secrets:
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+```
+
+Read the slugs from Sentry, never guess them. The build sees `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and `SENTRY_PROJECT`; the plugin must be enabled only when the token is set, with `build.sourcemap: "hidden"`. The shared workflow deletes every `*.map` under `paths` before the commit while the token is set, so no map is ever served. Once the build uploads from CI, delete `SENTRY_AUTH_TOKEN` from the Forge environment: nothing builds there anymore.
+
 If the repo has rulesets or branch protection, exclude `deploy` and `deploy-dev` from anything that forbids force-pushes or requires PRs — otherwise the workflow fails on the push, after a green build.
 
 ## 4. Merge, and let the branches be born
