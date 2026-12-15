@@ -1,5 +1,15 @@
 # witify-skills
 
+## 3.10.0
+
+### Minor Changes
+
+- [#58](https://github.com/witify/skills/pull/58) [`a445ca0`](https://github.com/witify/skills/commit/a445ca088feab788c948e1e06112c09a50249535) Thanks [@francoislevesque](https://github.com/francoislevesque)! - The tracker skills now use **Navark** by default instead of ClickUp, which Witify no longer uses; Linear stays available when you say so or the project's agent instructions name it. `sentry-fix` files a Navark issue, names its branch and its commit trailer after the issue (`fix/acme-erp-22v-order-copy-WIT-123`, `Navark: WIT-123`), and links the PR to the issue. `to-spec`, `to-tickets`, `ship`, `code-review`, `qa-path`, `release-checklist`, `pr-summary`, `loom`, and `witify-doctor` read and write Navark issues the same way. Add the server with `claude mcp add --transport http navark https://navark.app/mcp/navark` (or `codex mcp add navark --url https://navark.app/mcp/navark`).
+
+### Patch Changes
+
+- [#55](https://github.com/witify/skills/pull/55) [`d53c59f`](https://github.com/witify/skills/commit/d53c59f66bbc5d32357c2a1e9d05302aa406185f) Thanks [@francoislevesque](https://github.com/francoislevesque)! - `witify-docx` now sets the non-breaking spaces of Québec typography on its own: `para()`, `bullet()`, `table()`, figure captions and the subtitle go through a new `fr()` helper (before `:` `$` `%`, inside `« »`, thousands separators, no space before `?` and `!`), so content is written with plain spaces and no after-the-fact pass is needed. Such a pass used to wipe the cover: assigning `run.text` on a template run deletes the cover background and the page break after it. Placeholder and footer replacement now go through `set_text()`, which refuses those runs, and the verification step fails when page 1 lost its cover picture.
+
 ## 3.9.0
 
 ### Minor Changes
