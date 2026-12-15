@@ -72,13 +72,13 @@ Use `--skill <name>` instead of `--all` to cherry-pick. To pull newer versions l
 
 ### 2. Add the tracker's MCP server
 
-`to-spec`, `to-tickets`, `ship`, `code-review`, `qa-path`, `release-checklist`, and `sentry-fix` use tracker tools over MCP to read requirements or work with tickets. **ClickUp is the default**; the skills use Linear instead when you say so or when the project's agent instructions (`CLAUDE.md`, `AGENTS.md`, `.ai/guidelines/`) name Linear as its tracker. There is no setup step and no local-file fallback: if the server isn't connected, the skill stops and says so. Add the official hosted server, then authenticate (OAuth in the browser on first connection).
+`to-spec`, `to-tickets`, `ship`, `code-review`, `qa-path`, `release-checklist`, and `sentry-fix` use tracker tools over MCP to read requirements or work with tickets. **Navark is the default**; the skills use Linear instead when you say so or when the project's agent instructions (`CLAUDE.md`, `AGENTS.md`, `.ai/guidelines/`) name Linear as its tracker. There is no setup step and no local-file fallback: if the server isn't connected, the skill stops and says so. Add the official hosted server, then authenticate (OAuth in the browser on first connection).
 
 **Claude Code**
 
 ```bash
 claude mcp add --transport http linear-server https://mcp.linear.app/mcp  # Linear
-claude mcp add --transport http clickup https://mcp.clickup.com/mcp      # ClickUp
+claude mcp add --transport http navark https://navark.app/mcp/navark     # Navark
 
 # Then run `/mcp` inside a Claude session to sign in.
 ```
@@ -87,7 +87,7 @@ claude mcp add --transport http clickup https://mcp.clickup.com/mcp      # Click
 
 ```bash
 codex mcp add linear --url https://mcp.linear.app/mcp    # Linear
-codex mcp add clickup --url https://mcp.clickup.com/mcp  # ClickUp
+codex mcp add navark --url https://navark.app/mcp/navark  # Navark
 codex mcp login <name>
 ```
 
@@ -181,7 +181,7 @@ If several changesets are pending, the highest bump wins — one `minor` among f
 
 ## Syncing with Upstream
 
-`to-spec`, `to-tickets`, and `code-review` descend from [mattpocock/skills](https://github.com/mattpocock/skills), each adapted (they reach ClickUp or Linear straight over MCP). To pull upstream updates into them, ask your agent to follow [.agents/upstream-sync/PROCESS.md](./.agents/upstream-sync/PROCESS.md) (e.g. "sync with upstream") — it's a plain maintainer doc rather than a slash command, on purpose: skill installers pick up any `SKILL.md` in the repo, and this process is internal. Its sibling [STATE.md](./.agents/upstream-sync/STATE.md) records the last-synced upstream commit and the adaptation ledger — the files that deliberately diverge and must never be blindly overwritten. A sync lands like any other change: with a changeset, released through the flow above.
+`to-spec`, `to-tickets`, and `code-review` descend from [mattpocock/skills](https://github.com/mattpocock/skills), each adapted (they reach Navark or Linear straight over MCP). To pull upstream updates into them, ask your agent to follow [.agents/upstream-sync/PROCESS.md](./.agents/upstream-sync/PROCESS.md) (e.g. "sync with upstream") — it's a plain maintainer doc rather than a slash command, on purpose: skill installers pick up any `SKILL.md` in the repo, and this process is internal. Its sibling [STATE.md](./.agents/upstream-sync/STATE.md) records the last-synced upstream commit and the adaptation ledger — the files that deliberately diverge and must never be blindly overwritten. A sync lands like any other change: with a changeset, released through the flow above.
 
 ## Reference
 
@@ -193,8 +193,8 @@ Skills for daily code work.
 
 **User-invoked**
 
-- **[to-spec](./skills/engineering/to-spec/SKILL.md)** — Turn the current conversation into a spec and publish it to ClickUp (or Linear) over MCP. No interview — just synthesizes what you've already discussed.
-- **[to-tickets](./skills/engineering/to-tickets/SKILL.md)** — Break any plan, spec, or conversation into a set of tracer-bullet tickets, filed as sub-tasks on ClickUp (or Linear) with native blocking links.
+- **[to-spec](./skills/engineering/to-spec/SKILL.md)** — Turn the current conversation into a spec and publish it to Navark (or Linear) over MCP. No interview — just synthesizes what you've already discussed.
+- **[to-tickets](./skills/engineering/to-tickets/SKILL.md)** — Break any plan, spec, or conversation into a set of tracer-bullet tickets, filed as sub-issues on Navark (or Linear) with native blocking links.
 - **[ship](./skills/engineering/ship/SKILL.md)** — Take a set of tickets to a reviewed PR: one implement and one review sub-agent per ticket, then one PR to `dev` where every real finding worth doing is fixed by default, for at most five feedback waves.
 - **[fix-review](./skills/engineering/fix-review/SKILL.md)** — Work through the open review comments on a GitHub PR — triage, confirm the approach with you, then fix, commit, push, and reply with commit links. Never resolves threads; reviewers close their own.
 - **[qa-path](./skills/engineering/qa-path/SKILL.md)** — Write a guided test path for the whole project, a branch, or one feature: journeys a tester walks through the app in its own words, each with numbered steps, what they should observe, and numbered questions to answer back. Rendered as a Witify document when it goes to the client.
@@ -206,7 +206,7 @@ Skills for daily code work.
 **Model-invoked**
 
 - **[code-review](./skills/engineering/code-review/SKILL.md)** — Two-axis review of the diff since a fixed point: **Standards** (does it follow the repo's coding standards, plus a Fowler smell baseline?) and **Spec** (does it faithfully implement the originating issue/PRD?), run as parallel sub-agents so neither pollutes the other.
-- **[sentry-fix](./skills/engineering/sentry-fix/SKILL.md)** — Take a Sentry issue to a reviewed PR so the fix shows up as an intervention in the client portal: cause, failing test, fix, then ClickUp task, a commit with `Fixes <SHORT-ID>`, one PR per fix, and the issue resolved in Sentry. Fires on a sentry.io link or a Sentry short ID.
+- **[sentry-fix](./skills/engineering/sentry-fix/SKILL.md)** — Take a Sentry issue to a reviewed PR so the fix shows up as an intervention in the client portal: cause, failing test, fix, then Navark issue, a commit with `Fixes <SHORT-ID>`, one PR per fix, and the issue resolved in Sentry. Fires on a sentry.io link or a Sentry short ID.
 - **[frontend-development](./skills/engineering/frontend-development/SKILL.md)** — Vue 3 + Tailwind frontend patterns: reactivity after emits, sub-forms that emit copies, orphan validation errors, and responsive layouts — plus sprintify app conventions (shared backend data, settings store, `resource_data`, `tabulation` tables).
 - **[sprintify-ui](./skills/engineering/sprintify-ui/SKILL.md)** — Reference for the [sprintify-ui](https://www.npmjs.com/package/sprintify-ui) component library: what every `Base*` component is, and the props, events and slots it takes. Only useful in projects that depend on the package.
 - **[audits](./skills/engineering/audits/SKILL.md)** — Record model audit trails with the sprintify Audit module: staging API, readable labels, retention, and the display layer. Falls back to core principles on older forks.

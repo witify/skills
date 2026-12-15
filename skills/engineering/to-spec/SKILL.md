@@ -1,6 +1,6 @@
 ---
 name: to-spec
-description: Turn the current conversation into a spec and publish it to ClickUp (or Linear) over MCP — no interview, just synthesis of what you've already discussed.
+description: Turn the current conversation into a spec and publish it to Navark (or Linear) over MCP — no interview, just synthesis of what you've already discussed.
 disable-model-invocation: true
 ---
 
@@ -8,12 +8,12 @@ This skill takes the current conversation context and codebase understanding and
 
 ## Tracker
 
-Specs live on **ClickUp** by default, reached over its MCP server. Use **Linear** instead only when the user says so or the repo's agent instructions (`CLAUDE.md`, `AGENTS.md`, `.ai/guidelines/`) name Linear as the project's tracker.
+Specs live on **Navark** by default, reached over its MCP server. Use **Linear** instead only when the user says so or the repo's agent instructions (`CLAUDE.md`, `AGENTS.md`, `.ai/guidelines/`) name Linear as the project's tracker.
 
 Before publishing, confirm two things:
 
-1. **The MCP server is connected.** The tracker's tools must be in your available tools — `clickup_create_task` for ClickUp, `save_issue` for Linear. If they are not, stop and tell the user to add the server and sign in (the install commands are under "Add the tracker's MCP server" in the `witify/skills` README). Never write the spec to a local file instead, and never claim to have published.
-2. **Where it goes.** ClickUp needs a list; Linear needs a team (and optionally a project). Resolve it in this order: a task or issue the user pointed at (publish in the same list or team), the repo's agent instructions, then ask the user once. Confirm the destination before creating anything.
+1. **The MCP server is connected.** The tracker's tools must be in your available tools — `save_issue` from the `navark` server for Navark, from the Linear server for Linear (both name it the same, so check which server it belongs to). If they are not, stop and tell the user to add the server and sign in (the install commands are under "Add the tracker's MCP server" in the `witify/skills` README). Never write the spec to a local file instead, and never claim to have published.
+2. **Where it goes.** Navark needs a project; Linear needs a team (and optionally a project). Resolve it in this order: an issue the user pointed at (publish in the same project or team), the repo's agent instructions, then ask the user once. Confirm the destination before creating anything.
 
 ## Process
 
@@ -23,7 +23,7 @@ Before publishing, confirm two things:
 
 Check with the user that these seams match their expectations.
 
-3. Write the spec using the template below, then publish it: one ClickUp task (`clickup_create_task`) or one Linear issue (`save_issue`), titled after the feature, with the spec as its description. Reply with the link. The spec is the unit of work until `/to-tickets` slices it: that skill files its tickets as sub-tasks of this one.
+3. Write the spec using the template below, then publish it: one Navark issue or one Linear issue (`save_issue`), titled after the feature, with the spec as its description. Reply with the link. The spec is the unit of work until `/to-tickets` slices it: that skill files its tickets as sub-tasks of this one.
 
 <spec-template>
 

@@ -1,15 +1,15 @@
 # Witify Skills
 
-A collection of agent skills (slash commands and behaviors) loaded by Claude Code and Codex. Skills are organized into buckets; the tracker skills reach ClickUp or Linear directly over MCP.
+A collection of agent skills (slash commands and behaviors) loaded by Claude Code and Codex. Skills are organized into buckets; the tracker skills reach Navark or Linear directly over MCP.
 
 ## Language
 
 **Issue tracker**:
-The tool that hosts a repo's issues — ClickUp by default, Linear when the project says so. Skills like `to-tickets`, `to-spec`, and `ship` read from and write to it over MCP.
+The tool that hosts a repo's issues — Navark by default, Linear when the project says so. Skills like `to-tickets`, `to-spec`, and `ship` read from and write to it over MCP.
 _Avoid_: backlog manager, backlog backend, issue host
 
 **Issue**:
-A single tracked unit of work inside an **Issue tracker** — a bug, task, spec, or slice produced by `to-tickets`. ClickUp calls it a task.
+A single tracked unit of work inside an **Issue tracker** — a bug, task, spec, or slice produced by `to-tickets`.
 _Avoid_: ticket (use only when quoting external systems that call them tickets)
 
 **Parent**:

@@ -24,7 +24,7 @@ Reach for it when something is ready for human eyes: a version to hand to the cl
 
 ## Prerequisites
 
-The requirements come from the tracker over MCP (ClickUp by default, Linear when the project says so); when you point it at a ticket and the server is not connected, it stops and tells you how to add it. With no ticket anywhere, it writes from the app alone and says so. For a client-facing document it renders through [witify-docx](../productivity/witify-docx.md), which needs `python-docx` and LibreOffice for the render check.
+The requirements come from the tracker over MCP (Navark by default, Linear when the project says so); when you point it at a ticket and the server is not connected, it stops and tells you how to add it. With no ticket anywhere, it writes from the app alone and says so. For a client-facing document it renders through [witify-docx](../productivity/witify-docx.md), which needs `python-docx` and LibreOffice for the render check.
 
 ## The path
 

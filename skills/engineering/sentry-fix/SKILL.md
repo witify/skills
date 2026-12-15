@@ -1,6 +1,6 @@
 ---
 name: sentry-fix
-description: Fix a Sentry issue end to end so the fix shows up as an intervention in the Witify client portal — read the issue, find the cause, reproduce it in a failing test, fix it, then file the ClickUp task, commit with `Fixes <SHORT-ID>`, open a dedicated PR, and resolve the issue in Sentry. Use when the user shares a sentry.io link or a Sentry short ID (like `ACME-ERP-22V`), mentions a "Sentry bug" or "Sentry error", or asks to fix, resolve, or look into a Sentry issue.
+description: Fix a Sentry issue end to end so the fix shows up as an intervention in the Witify client portal — read the issue, find the cause, reproduce it in a failing test, fix it, then file the Navark issue, commit with `Fixes <SHORT-ID>`, open a dedicated PR, and resolve the issue in Sentry. Use when the user shares a sentry.io link or a Sentry short ID (like `ACME-ERP-22V`), mentions a "Sentry bug" or "Sentry error", or asks to fix, resolve, or look into a Sentry issue.
 ---
 
 # Sentry fix
@@ -27,7 +27,7 @@ Witify's client portal shows each client the Sentry errors Witify fixed for them
 ## 1. Preflight
 
 - **Sentry**: the Sentry MCP tools (`get_sentry_resource`, `get_issue_breadcrumbs`, `update_issue`) must be available. If they are not, stop and tell the user to add the server (`claude mcp add --transport http sentry https://mcp.sentry.dev/mcp`, then `/mcp` to sign in).
-- **Tracker**: ClickUp by default, Linear when the user or the repo's agent instructions say so, always over MCP. If its tools are missing, stop and point at "Add the tracker's MCP server" in the `witify/skills` README.
+- **Tracker**: Navark by default, Linear when the user or the repo's agent instructions say so, always over MCP. If its tools are missing, stop and point at "Add the tracker's MCP server" in the `witify/skills` README.
 - **Repo**: the working tree is clean (`git status --porcelain` prints nothing); never stash or commit work you did not make. The app frames of the stack trace exist in this repo; if they do not, the issue belongs to another project, so stop and say so.
 - **Base branch**: `dev` when the repo has one, else the default branch (`gh repo view --json defaultBranchRef`). A hotfix the user asks for goes on the default branch, and the report reminds them to bring it back into `dev`. Never base the fix on another unmerged branch. `git fetch` and start from the remote base.
 
@@ -59,13 +59,13 @@ Change the code at the cause, not around it: catching the exception higher up hi
 Nothing has left the machine yet. Show the user, in one message:
 
 - the cause and the fix, the test output red before and green after;
-- the branch name, the commit message, the ClickUp task (title and list), and the PR title.
+- the branch name, the commit message, the Navark issue (title and project), and the PR title.
 
 Then wait for an explicit go. The go covers steps 7 to 10. Without it, stop here.
 
-## 7. ClickUp task
+## 7. Navark issue
 
-Reuse a task before creating one: the one the user gave, or one found by searching the tracker for the short ID. Otherwise create it in the project's maintenance list (ask once when it is not obvious which list). Title: what failed, in the user's words, suffixed ` (Sentry)`. Description in simple French:
+Reuse an issue before creating one: the one the user gave, or one found by searching the tracker for the short ID (`list_issues` with `query`). Otherwise create it with `save_issue` in the client's Navark project (ask once when it is not obvious which project). Title: what failed, in the user's words, suffixed ` (Sentry)`. Description in simple French:
 
 ```markdown
 ## Contexte
@@ -85,14 +85,13 @@ En mots simples, sans code.
 ## Hors correctif
 Ce qui n'est pas réglé ici, et pourquoi. Omis si vide.
 
-+++ Notes techniques
+## Notes techniques
 Classes, méthodes, requêtes, test ajouté.
-+++
 ```
 
 ## 8. Branch and commit
 
-**Branch**: `fix/<short-id>-<slug>-CU-<task-id>`, all lowercase except the ClickUp prefix, with the short ID **right after the `/`**: `fix/acme-erp-22v-order-copy-CU-86abc123`. Without the ID: `fix/<slug>-CU-<task-id>`. Never put the ID anywhere else in the name. The `<slug>` is two to four words naming the change. On a workspace branch some tool created for you (Polyscope, `codex/…`), rename it in place with `git branch -m` before the first push.
+**Branch**: `fix/<short-id>-<slug>-<issue-id>`, all lowercase except the Navark identifier, with the short ID **right after the `/`**: `fix/acme-erp-22v-order-copy-WIT-123`. Without the ID: `fix/<slug>-<issue-id>`. The Navark identifier in the name is also what links the PR to the issue on its own. Never put the ID anywhere else in the name. The `<slug>` is two to four words naming the change. On a workspace branch some tool created for you (Polyscope, `codex/…`), rename it in place with `git branch -m` before the first push.
 
 **Commit**: the subject follows the repo's history (Conventional Commits, language). The body says the cause and the fix in a few lines, then ends with the trailers, one `Fixes` line per issue the fix covers:
 
@@ -104,7 +103,7 @@ so an order created at the same time can take the same number. A
 generated number is now regenerated and the insert retried.
 
 Fixes ACME-ERP-22V
-ClickUp: CU-86abc123
+Navark: WIT-123
 ```
 
 With Linear, the tracker trailer is `Linear: <ID>`. Before pushing, verify the message names the issue the way the portal matches it:
@@ -120,7 +119,7 @@ git log -1 --format=%B | grep -iE '(^|[^A-Za-z0-9-])<SHORT-ID>([^A-Za-z0-9]|$)'
 ```markdown
 ## Contexte
 
-Tâche ClickUp : [<titre>](<url>)
+Tâche Navark : [<WIT-123> <titre>](<url>)
 
 Sentry : [<SHORT-ID>](<url de l'issue>)
 
@@ -140,17 +139,17 @@ Ce que l'utilisateur a vu, quand, combien de fois. Régression ou non.
 Omis si vide.
 ```
 
-The Sentry link also keeps the short ID in the squash commit when the repo squashes with the PR description. Move the task to the list's in-review status when one exists; never invent a status.
+The Sentry link also keeps the short ID in the squash commit when the repo squashes with the PR description. If the issue does not list the PR yet (Navark links it from the branch name only when the GitHub integration is set up), link it with `link_pull_request`. Move the issue to the in-review status `list_issue_statuses` offers (with Linear, the team's); never invent a status.
 
 ## 10. Resolve in Sentry
 
 Resolve each issue the fix covers with `update_issue` (`status: resolved`), and pass a `reason`, which Sentry posts as a comment: `Corrigé par <url de la PR> (tâche <url>).`
 
-One exception: when the issue's **last occurrence is more than 7 days old** and the fix reaches the default branch only at the next release, the portal's catch-up window can close first. Then leave the issue unresolved, add the comment with `add_issue_note`, and add `Résoudre l'issue Sentry après la mise en production.` to the task's technical notes.
+One exception: when the issue's **last occurrence is more than 7 days old** and the fix reaches the default branch only at the next release, the portal's catch-up window can close first. Then leave the issue unresolved, add the comment with `add_issue_note`, and add `Résoudre l'issue Sentry après la mise en production.` to the issue's technical notes.
 
 ## 11. Report
 
-Links to the task, the PR, and each Sentry issue, and whether each issue is resolved or waits for the release. Then the merge reminder for whoever merges:
+Links to the Navark issue, the PR, and each Sentry issue, and whether each issue is resolved or waits for the release. Then the merge reminder for whoever merges:
 
 > Au merge : commit de merge, ou squash qui garde la ligne `Fixes <SHORT-ID>`. L'intervention apparaît dans le portail quand le correctif arrive sur `<branche par défaut>`.
 

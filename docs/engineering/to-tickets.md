@@ -24,7 +24,7 @@ Reach for it once you have an agreed plan or a written spec and you want it spli
 
 ## Prerequisites
 
-`to-tickets` publishes over MCP, so the tracker's server must be connected in your harness. **ClickUp** is the default; it uses **Linear** only when you say so, the spec already lives there, or the repo's agent instructions name Linear. The install commands are under "Add the tracker's MCP server" in the README. It never falls back to local files.
+`to-tickets` publishes over MCP, so the tracker's server must be connected in your harness. **Navark** is the default; it uses **Linear** only when you say so, the spec already lives there, or the repo's agent instructions name Linear. The install commands are under "Add the tracker's MCP server" in the README. It never falls back to local files.
 
 ## Always under a parent
 
